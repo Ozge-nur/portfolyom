@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolyo | Kültür İzi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Modern koyu tema & sıfırlama */
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #60a5fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden; 
+            position: relative;
+        }
+
+        /* Mouse/Balon arka plan konteyneri */
+        #balloon-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; 
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        /* Balon (Bubble) Stilleri */
+        .balloon {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: auto; /* Balonla etkilesime girilebilsin diye auto */
+            cursor: crosshair;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.8), rgba(59, 130, 246, 0.4) 40%, rgba(30, 58, 138, 0.1) 80%);
+            box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.2), 0 4px 15px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(2px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: transform 0.2s, opacity 0.2s;
+            /* Drift animasyonu yukardan aşağı */
+            animation: drift var(--duration, 15s) linear infinite;
+        }
+        
+        /* Balon Patlamasi */
+        .balloon.popping {
+            animation: pop 0.25s ease-out forwards;
+            pointer-events: none; 
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.8; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+
+        /* Yukaridan asagi dusme ve süzülme animasyonu */
+        @keyframes drift {
+            0% { transform: translateY(-150px) rotate(0deg) scale(1); opacity: 0; }
+            10% { opacity: 1; }
+            50% { transform: translateY(50vh) translateX(50px) rotate(180deg) scale(1.05); }
+            90% { opacity: 1; }
+            100% { transform: translateY(115vh) translateX(-50px) rotate(360deg) scale(1); opacity: 0; }
+        }
+
+        /* Ana kart tasarımı */
+        .container {
+            position: relative;
+            z-index: 10;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 3.5rem 3rem;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards, floating 6s ease-in-out infinite;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Profil fotoğrafı alanı */
+        .profile-img-wrapper {
+            position: relative;
+            width: 130px;
+            height: 130px;
+            margin: 0 auto 2rem;
+        }
+
+        .profile-img-wrapper::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #3b82f6);
+            background-size: 200% 200%;
+            z-index: -1;
+            animation: spin 4s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .profile-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid var(--card-bg);
+            background-color: #1e293b;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Yazılar */
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            margin-bottom: 2.5rem;
+            font-size: 1.05rem;
+        }
+
+        /* Butonlar */
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .nav-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.1rem 1.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1.1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: all 0.5s ease;
+        }
+
+        .nav-button:hover {
+            background: var(--accent);
+            border-color: var(--accent-hover);
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.4);
+            color: #fff;
+        }
+
+        .nav-button:hover::before {
+            left: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- Balonlarin olusacagi container -->
+    <div id="balloon-container"></div>
+    
+    <div class="container">
+        <!-- Profil Fotoğrafı (depo klasöründen okunur) -->
+        <div class="profile-img-wrapper">
+            <img src="depo/image.png" alt="Profil Fotoğrafı" class="profile-img" onerror="this.onerror=null; this.src='dopo/image.png'; this.onerror=function(){this.src='data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22130%22%20height%3D%22130%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2021v-2a4%204%200%200%200-4-4H8a4%204%200%200%200-4%204v2%22%3E%3C%2Fpath%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%227%22%20r%3D%224%22%3E%3C%2Fcircle%3E%3C%2Fsvg%3E';}">
+        </div>
+        
+        <h1>Portfolyo</h1>
+        <p class="subtitle">Kültür İzi & Veri Analizi</p>
+        
+        <!-- Yönlendirme Butonları -->
+        <div class="nav-links">
+            <a href="kulturizi.html" class="nav-button">Uygulamam (Kültür İzi)</a>
+            <a href="grafik.png" class="nav-button">Grafik</a>
+            <a href="veri.csv" class="nav-button">Data</a>
+        </div>
+    </div>
+
+    <!-- Mouse etkileşimini ve Balon dinamiğini sağlayan JavaScript -->
+    <script>
+        const balloonContainer = document.getElementById('balloon-container');
+        const MAX_BALLOONS = 35; // Ekranda aynı anda görünecek balon/baloncuk sayısı
+        
+        function createBalloon(spawnAtTop = false) {
+            const balloon = document.createElement('div');
+            balloon.classList.add('balloon');
+
+            // Balonun rastgele boyutu (Tasarima uygun bubble tarzi: 30 - 80px arasinda)
+            const size = Math.random() * 50 + 30;
+            balloon.style.width = `${size}px`;
+            balloon.style.height = `${size}px`;
+
+            // X ekseninde baslangic noktasini genislik icinde rastgele yap
+            const posX = Math.random() * window.innerWidth;
+            balloon.style.left = `${posX}px`;
+
+            // Renkleri rastgele pastel-koyu uyumlu bir tonda yarat (Glassmorphism + Neon renkleri)
+            const hue = Math.floor(Math.random() * 360);
+            balloon.style.background = `radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.8), hsla(${hue}, 80%, 60%, 0.5) 40%, hsla(${hue}, 80%, 20%, 0.15) 80%)`;
+            balloon.style.boxShadow = `inset 0 0 20px rgba(255, 255, 255, 0.4), 0 4px 15px hsla(${hue}, 80%, 50%, 0.3)`;
+
+            // Hız ayarı: Boyutu küçük olanlar yavaş, büyük olanlar hızlı düşebilir ya da tamamen rastgele
+            const duration = Math.random() * 8 + 8; // 8s ile 16s arası düşüş hızlılığı
+            balloon.style.setProperty('--duration', `${duration}s`);
+            
+            // Eğer oyunun ortasında (balon patlayıp) yenisi geliyorsa, animasyonu sıfırlayarak yukarıdan başlatalım
+            if (spawnAtTop) {
+                balloon.style.animationName = 'none'; // Animasyonu sıfırla
+                // Bir sonraki frame'de geri vererek drift'i baştan başlat
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        balloon.style.animationName = 'drift';
+                    });
+                });
+            } else {
+                // Ilk acilista sayfanın her yerine yayılmış şekilde gelmeleri için negatif gecikme (delay) ekliyoruz
+                const delay = Math.random() * -15;
+                balloon.style.animationDelay = `${delay}s`;
+            }
+
+            // Mouse ustune geldiginde patlasin
+            balloon.addEventListener('mouseenter', () => {
+                // Eger zaten patliyorsa uzerinde yeniden islem yapma
+                if (balloon.classList.contains('popping')) return;
+                
+                balloon.classList.add('popping');
+                
+                // Patlama gorseli bittiginde balonu DOM'dan sil ve tepeden yenisini olustur
+                setTimeout(() => {
+                    balloon.remove();
+                    createBalloon(true); // Yukardan yeni balon dusur
+                }, 250);
+            });
+
+            balloonContainer.appendChild(balloon);
+
+            // Balon yere değip animasyonunu tamamen tamamladığında gizlice soldan/sağdan rastgele başka bir hizadan geri başlar
+            balloon.addEventListener('animationiteration', () => {
+                balloon.style.left = `${Math.random() * window.innerWidth}px`;
+            });
+        }
+
+        // Sayfa yüklendiğinde baloncukları yarat
+        for (let i = 0; i < MAX_BALLOONS; i++) {
+            createBalloon(false); 
+        }
+    </script>
+</body>
+</html>

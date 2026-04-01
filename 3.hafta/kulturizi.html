@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kayıt & Keşif | Kitap ve Film Takibi</title>
+    <!-- Use Google Fonts (Outfit) -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for sleek icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-layer-group"></i>
+                <h2>Kültür<span>İzi</span></h2>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-target="dashboard">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>Tüm Eserler</span>
+                </a>
+                <a href="#" class="nav-item" data-target="books">
+                    <i class="fa-solid fa-book"></i>
+                    <span>Kitaplar</span>
+                </a>
+                <a href="#" class="nav-item" data-target="movies">
+                    <i class="fa-solid fa-film"></i>
+                    <span>Filmler</span>
+                </a>
+                <div class="spacer" style="margin-top:2rem"></div>
+                <a href="#" class="nav-item ai-nav" data-target="recommendations">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>AI Önerileri</span>
+                </a>
+            </nav>
+            
+            <button id="add-btn" class="add-btn">
+                <i class="fa-solid fa-plus"></i>
+                <span>Yeni Eser Ekle</span>
+            </button>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header elements -->
+            <header class="top-bar">
+                <div class="header-titles">
+                    <h1 id="page-title">Pano</h1>
+                    <p>Film ve kitap dünyanızı keşfedin ve takip edin.</p>
+                </div>
+                <!-- Profile / user avatar mock -->
+                <div class="user-profile">
+                    <div class="search-bar">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="text" placeholder="Kitap veya film ara..." id="searchInput">
+                    </div>
+                </div>
+            </header>
+
+            <!-- Kanban Board (Dashboard/Books/Movies) -->
+            <div class="boards" id="boards">
+                <!-- Column 1: To Do -->
+                <div class="board-column">
+                    <div class="board-header">
+                        <h3><i class="fa-regular fa-clock" style="color:#38bdf8"></i> Yapılacaklar</h3>
+                        <span class="count" id="count-todo">0</span>
+                    </div>
+                    <div class="cards-container" id="list-todo">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+
+                <!-- Column 2: In Progress -->
+                <div class="board-column">
+                    <div class="board-header">
+                        <h3><i class="fa-solid fa-spinner fa-spin-pulse" style="color:#facc15"></i> Devam Edenler</h3>
+                        <span class="count" id="count-inprogress">0</span>
+                    </div>
+                    <div class="cards-container" id="list-inprogress">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+
+                <!-- Column 3: Completed -->
+                <div class="board-column">
+                    <div class="board-header">
+                        <h3><i class="fa-solid fa-check-double" style="color:#4ade80"></i> Tamamlananlar</h3>
+                        <span class="count" id="count-completed">0</span>
+                    </div>
+                    <div class="cards-container" id="list-completed">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recommendations View -->
+            <div id="recommendations-view" class="view" style="display: none;">
+                <div class="ai-header">
+                    <h2><i class="fa-solid fa-wand-magic-sparkles"></i> Size Özel Öneriler</h2>
+                    <p>Tamamladığınız ve yüksek puan verdiğiniz eserlere dayanarak yapay zeka tarafından derlendi.</p>
+                </div>
+                <div class="recommendations-container" id="ai-recommendations">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content">
+            <button class="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            <h2 id="modal-title">Yeni Eser Ekle</h2>
+            
+            <form id="item-form">
+                <div class="form-group">
+                    <label>Eser Adı</label>
+                    <input type="text" id="item-title" required placeholder="Örn: 1984, Yıldızlararası...">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Kategori</label>
+                        <select id="item-type">
+                            <option value="book">Kitap 📚</option>
+                            <option value="movie">Film 🎬</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Durum</label>
+                        <select id="item-status">
+                            <option value="todo">Yapılacaklar</option>
+                            <option value="inprogress">Devam Ediyor</option>
+                            <option value="completed">Tamamlandı</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group" id="rating-group" style="display: none;">
+                    <label>Değerlendirme</label>
+                    <div class="star-rating">
+                        <input type="radio" name="rating" id="star5" value="5"><label for="star5" class="fas fa-star"></label>
+                        <input type="radio" name="rating" id="star4" value="4"><label for="star4" class="fas fa-star"></label>
+                        <input type="radio" name="rating" id="star3" value="3"><label for="star3" class="fas fa-star"></label>
+                        <input type="radio" name="rating" id="star2" value="2"><label for="star2" class="fas fa-star"></label>
+                        <input type="radio" name="rating" id="star1" value="1"><label for="star1" class="fas fa-star"></label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Kişisel Notlar</label>
+                    <textarea id="item-notes" rows="4" placeholder="Düşüncelerinizi paylaşın..."></textarea>
+                </div>
+                
+                <button type="submit" class="submit-btn"><i class="fa-solid fa-check"></i> Kaydet</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
